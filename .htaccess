@@ -1,0 +1,81 @@
+# G V Reddy Law Chambers – Bluehost (Apache) settings for the static website.
+# Replaces Netlify's _redirects and _headers files.
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Old domain gvreddyadvocates.in (and www.) → gvreddylawchambers.com
+  # 1) old pages with a new name
+  RewriteCond %{HTTP_HOST} (^|\.)gvreddyadvocates\.in$ [NC]
+  RewriteRule ^(our-team|team|about|founder)/?$ https://gvreddylawchambers.com/about-us/ [L,R=301]
+  RewriteCond %{HTTP_HOST} (^|\.)gvreddyadvocates\.in$ [NC]
+  RewriteRule ^(contact|contact-us-2)/?$ https://gvreddylawchambers.com/contact-us/ [L,R=301]
+  RewriteCond %{HTTP_HOST} (^|\.)gvreddyadvocates\.in$ [NC]
+  RewriteRule ^(practice-areas|our-services)/?$ https://gvreddylawchambers.com/services/ [L,R=301]
+  # 2) page exists on the new site with the same address → same page
+  RewriteCond %{HTTP_HOST} (^|\.)gvreddyadvocates\.in$ [NC]
+  RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} -d [OR]
+  RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} -f
+  RewriteRule ^ https://gvreddylawchambers.com%{REQUEST_URI} [L,R=301]
+  # 3) anything else → home page (never a "not found" error)
+  RewriteCond %{HTTP_HOST} (^|\.)gvreddyadvocates\.in$ [NC]
+  RewriteRule ^ https://gvreddylawchambers.com/ [L,R=301]
+
+  # Always use https:// and the address without "www."
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+  # Old WordPress addresses → new pages
+  RewriteRule ^contract-law/?$ /commercial-contract-drafting-essentials-for-businesses-in-india/ [L,R=301]
+  RewriteRule ^media/?$ /blog/ [L,R=301]
+  RewriteRule ^home/?$ / [L,R=301]
+  RewriteRule ^about/?$ /about-us/ [L,R=301]
+  RewriteRule ^about-us-2/?$ /about-us/ [L,R=301]
+  RewriteRule ^contact/?$ /contact-us/ [L,R=301]
+  RewriteRule ^practice-areas/?$ /services/ [L,R=301]
+  RewriteRule ^our-services/?$ /services/ [L,R=301]
+  RewriteRule ^career/?$ /careers/ [L,R=301]
+  RewriteRule ^feed/?$ /blog/ [L,R=301]
+  RewriteRule ^category/ /blog/ [L,R=301]
+  RewriteRule ^tag/ /blog/ [L,R=301]
+  RewriteRule ^author/ /about-us/ [L,R=301]
+  RewriteRule ^wp-admin/?$ / [L,R=301]
+
+  # Careers form: the page posts to /api/apply
+  RewriteRule ^api/apply/?$ /api/apply.php [L]
+</IfModule>
+
+# The mail settings file must never be downloadable
+<Files "config.php">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</Files>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>
+
+# Hashed build files never change – cache for a year; pages always fresh
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|woff2?|webp|avif|jpe?g|png|svg)$">
+    Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_URI} =~ m#^/_astro/#"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml text/plain application/xml
+</IfModule>
