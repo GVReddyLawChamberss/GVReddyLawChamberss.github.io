@@ -1,0 +1,12 @@
+{
+  "name": "G V Reddy Law Chambers LLP",
+  "short_name": "GVR Law",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#4a0f22",
+  "background_color": "#fbf8f2",
+  "display": "standalone",
+  "start_url": "/"
+}
